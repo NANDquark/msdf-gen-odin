@@ -8,7 +8,9 @@ Odin bindings for [msdfgen](https://github.com/Chlumsky/msdfgen), with a local b
 `lib/msdfgen` is an unmodified git submodule to keep it isolated.
 Bridge code between msdfgen and the odin bindings lives in `bridge/`.
 
-## Dependencies (Linux)
+## Dependencies
+
+### Linux
 
 - CMake 3.15+
 - C++ compiler (`g++`/`clang++`)
@@ -16,41 +18,34 @@ Bridge code between msdfgen and the odin bindings lives in `bridge/`.
 - FreeType development package
 - libpng development package
 
-Dependency installs:
+### Windows (MSVC)
 
-```bash
-# Debian/Ubuntu
-sudo apt-get install -y cmake g++ pkg-config libfreetype6-dev libpng-dev
-
-# Fedora
-sudo dnf install -y cmake gcc-c++ pkgconf-pkg-config freetype-devel libpng-devel
-
-# Arch
-sudo pacman -S --needed cmake gcc pkgconf freetype libpng
-```
+- CMake 3.15+
+- MSVC C++ toolchain (`cl.exe`, `link.exe`, `lib.exe`)
+- Odin compiler
+- FreeType and libpng libraries discoverable by CMake/toolchain
+- Run from a VS developer shell, or otherwise ensure CMake + MSVC are in `PATH`
 
 ## Build
 
 The underlying `msdfgen` library and the C bridge code need to be built with CMake. Several optional dependencies are excluded. 
 
-```bash
-git clone --recursive https://github.com/NANDquark/msdf-gen-odin
-cd msdf-gen-odin
+```sh
 git submodule update --init --recursive
 
-cmake -S . -B build \
-  -DMSDFGEN_CORE_ONLY=OFF \
-  -DMSDFGEN_USE_VCPKG=OFF \
-  -DMSDFGEN_DISABLE_SVG=ON \
-  -DMSDFGEN_USE_SKIA=OFF \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+cmake -S lib/msdfgen -B lib/msdfgen/build -DMSDFGEN_CORE_ONLY=OFF -DMSDFGEN_USE_VCPKG=OFF -DMSDFGEN_DISABLE_SVG=ON -DMSDFGEN_USE_SKIA=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build lib/msdfgen/build --config Release
 ```
+
+Expected bridge artifacts:
+
+- Windows: `build/Release/msdfgen-c.lib`, `build/Release/msdfgen-ext-c.lib`
+- Linux: `build/libmsdfgen-c.a`, `build/libmsdfgen-ext-c.a`
 
 ## Run Demo
 
 The demo loads a TTF font, generates MSDF for glyph `'A'`, and writes `demo-msdf-A.png`.
 
-```bash
+```sh
 odin run demo
 ```

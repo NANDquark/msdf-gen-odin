@@ -103,7 +103,20 @@ EdgeColor :: enum c.int {
 
 // Foreign block
 when ODIN_OS == .Windows {
-	foreign import msdfgen_lib "build/Release/msdfgen-c.lib"
+	foreign import msdfgen_lib {
+		"build/Release/msdfgen-c.lib",
+		"build/lib/msdfgen/Release/msdfgen-core.lib",
+	}
+
+	foreign import msdfgen_ext_lib {
+		"build/Release/msdfgen-ext-c.lib",
+		"build/lib/msdfgen/Release/msdfgen-ext.lib",
+		"build/Release/msdfgen-c.lib",
+		"build/lib/msdfgen/Release/msdfgen-core.lib",
+		"system:freetype",
+		"system:png16",
+		"system:zlib",
+	}
 } else {
 	foreign import msdfgen_lib {"build/libmsdfgen-c.a", "build/lib/msdfgen/libmsdfgen-core.a", "system:stdc++"}
 
